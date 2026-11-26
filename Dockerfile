@@ -10,6 +10,11 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
+# Correção de segurança: libzstd1 CVE-2026-124851, zlib1g CVE-2026-85091
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libzstd1 zlib1g \
+ && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --gid 10001 app \
  && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
 COPY --from=builder /opt/venv /opt/venv
